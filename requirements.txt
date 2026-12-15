@@ -1,0 +1,5 @@
+streamlit
+cryptography
+qrcode[pil]
+pandas
+plotly
