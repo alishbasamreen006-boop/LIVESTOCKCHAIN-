@@ -6,7 +6,7 @@ import qrcode
 import streamlit as st
 
 import auth, db, seed, service, ui, netpage, photos
-from blockchain import Chain
+from blockchain import Chain, VALIDATORS
 from livestock import SPECIES, MILK_SPECIES, PLURAL, DEFAULT_MILK_RATE, BREEDS, OTHER_BREED
 
 st.set_page_config(page_title="LivestockChain - Farm Management", page_icon=photos.favicon(), layout="wide")
@@ -74,7 +74,7 @@ def verify_view(tag):
         for m in missing:
             st.warning(f"The blockchain holds a {m['event_type']} event that is missing or changed in the database.")
         with st.expander("Blockchain proof (technical)"):
-            st.write("Our own blockchain: 3 validator nodes, each checks every block. Chain height:", chain.height())
+            st.write(f"Our own blockchain: {len(VALIDATORS)} validator nodes, each checks every block. Chain height:", chain.height())
             ev = pd.DataFrame(chain.get_events(tag))
             if not ev.empty: ev["hash"] = ev["hash"].str[:24] + "..."
             st.dataframe(ev, width="stretch", hide_index=True)
@@ -125,7 +125,7 @@ st.sidebar.markdown(f'<div class="userchip"><b>{user["full_name"]}</b><br><small
 menus = {"Farm Owner": ["Dashboard", "Animal Registry", "Health Records", "Milk & Expenses", "Sell / Transfer", "Verify & QR", "Blockchain Network"],
          "Veterinarian": ["Health Records", "Verify & QR", "Blockchain Network"], "Buyer": ["Verify & QR"]}[role]
 page = st.sidebar.radio("Menu", menus, label_visibility="collapsed")
-st.sidebar.caption("Own blockchain: 3 validator nodes")
+st.sidebar.caption(f"Own blockchain: {len(VALIDATORS)} validator nodes")
 if role == "Farm Owner" and st.sidebar.button("Load dummy demo data", use_container_width=True):
     seed.seed(chain); st.sidebar.success("Dummy data loaded."); st.rerun()
 if st.sidebar.button("Logout", use_container_width=True):
