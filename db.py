@@ -32,6 +32,8 @@ def init():
             c.execute("ALTER TABLE animals ADD COLUMN shed TEXT DEFAULT 'Main Shed'")
         if "photo" not in cols:  # optional photo uploaded for one animal
             c.execute("ALTER TABLE animals ADD COLUMN photo BLOB")
+        if "email" not in [r[1] for r in c.execute("PRAGMA table_info(users)").fetchall()]:
+            c.execute("ALTER TABLE users ADD COLUMN email TEXT")
 
 def q(sql, args=()):
     with conn() as c:

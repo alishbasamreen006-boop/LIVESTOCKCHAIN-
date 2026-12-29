@@ -102,18 +102,33 @@ if "user" not in st.session_state:
                         st.session_state.user = user; st.rerun()
                     else:
                         st.error("Wrong username or password.")
-            st.markdown('<div class="demo"><b>Demo accounts:</b><br>Farm Owner: <code>owner</code> / <code>owner123</code><br>'
-                        'Veterinarian: <code>vet</code> / <code>vet123</code><br>Buyer: <code>buyer</code> / <code>buyer123</code></div>', unsafe_allow_html=True)
         with t_reg:
-            with st.form("register", clear_on_submit=True):
-                fn = st.text_input("Full name"); un = st.text_input("Username (a-z, 0-9)")
-                role = st.selectbox("I am a", auth.ROLES)
-                p1 = st.text_input("Password (at least 6 characters)", type="password"); p2 = st.text_input("Repeat password", type="password")
-                if st.form_submit_button("Create account", type="primary", use_container_width=True):
-                    if p1 != p2: st.error("The two passwords do not match.")
-                    else:
-                        ok, msg = auth.create_user(un, fn, role, p1)
-                        (st.success if ok else st.error)(msg)
+            pending = st.session_state.get("signup")
+            if not pending:
+                with st.form("register"):
+                    fn = st.text_input("Full name"); un = st.text_input("Username (a-z, 0-9)")
+                    em = st.text_input("Email")
+                    role = st.selectbox("I am a", auth.ROLES)
+                    p1 = st.text_input("Password (at least 6 characters)", type="password"); p2 = st.text_input("Repeat password", type="password")
+                    if st.form_submit_button("Send code", type="primary", use_container_width=True):
+                        if p1 != p2: st.error("The two passwords do not match.")
+                        else:
+                            ok, msg, new = auth.start_signup(un, fn, role, p1, em)
+                            if ok:
+                                st.session_state.signup = new; st.rerun()
+                            st.error(msg)
+            else:
+                st.info(f"Enter the 6-digit code sent to {pending['email']}. Check the spam folder too.")
+                with st.form("verify_code"):
+                    code = st.text_input("Verification code", max_chars=6)
+                    if st.form_submit_button("Verify and create account", type="primary", use_container_width=True):
+                        ok, msg = auth.finish_signup(pending, code)
+                        if ok:
+                            del st.session_state["signup"]; st.success(msg)
+                        else:
+                            st.error(msg)
+                if "signup" in st.session_state and st.button("Start again"):
+                    del st.session_state["signup"]; st.rerun()
         st.markdown("</div>", unsafe_allow_html=True)
     st.stop()
 
@@ -364,7 +379,7 @@ elif page.endswith("Verify & QR"):
         tag = st.selectbox("Animal tag", tags)
         c1, c2 = st.columns([1, 3])
         with c1:
-            base = st.text_input("App address inside the QR", "http://localhost:8501",
+            base = st.text_input("App address inside the QR", "https://livestock--chain.streamlit.app",
                                  help="On demo day use your laptop's Wi-Fi IP (e.g. http://192.168.1.5:8501) so a phone can open it.")
             link = f"{base}/?tag={tag}"
             st.image(qr_png(link), caption=f"Scan: {tag}", width=210)
