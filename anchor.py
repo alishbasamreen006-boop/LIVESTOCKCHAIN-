@@ -15,6 +15,11 @@ ABI = [
 def anchor_head(head_hex, height):
     """head_hex must be the FULL 64-character hash, not the short one shown on screen."""
     w3 = Web3(Web3.HTTPProvider(st.secrets["SEPOLIA_RPC_URL"]))
+    if w3.eth.chain_id != 11155111:
+        raise RuntimeError(f"SEPOLIA_RPC_URL is not Sepolia (chain id {w3.eth.chain_id}). Use the eth-sepolia link.")
+    if not w3.eth.get_code(Web3.to_checksum_address(st.secrets["CONTRACT_ADDRESS"])):
+        raise RuntimeError("CONTRACT_ADDRESS has no contract on Sepolia. It should be "
+                           "0x87660d9ba141FC0b715e7638f63fa524b518E9AE, not your wallet address.")
     contract = w3.eth.contract(
         address=Web3.to_checksum_address(st.secrets["CONTRACT_ADDRESS"]), abi=ABI)
     head = bytes.fromhex(head_hex.removeprefix("0x"))
