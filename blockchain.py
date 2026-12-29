@@ -3,6 +3,7 @@ Nothing here is a ready-made blockchain service: blocks, hash links, Merkle root
 validation are written in lschain.py. Each node keeps its own copy of the chain and checks every block."""
 import copy, hashlib, json, threading
 from pathlib import Path
+import db
 from lschain import (genesis, make_block, make_record, validate_block, validate_chain, gen_key, pub_of, order, ROLE_RULES)
 
 FILE = Path(__file__).parent / "ledger_data.json"
@@ -38,7 +39,7 @@ class Chain:
     def __init__(self):
         self.lock = threading.RLock()
         self.last_round = None          # how each node reacted to the latest block (shown on the network page)
-        data = json.loads(FILE.read_text()) if FILE.exists() else None
+        data = db.ledger_load() if db.USE_PG else (json.loads(FILE.read_text()) if FILE.exists() else None)   # Supabase when configured
         # A saved ledger is only usable if it was made with exactly the same validator nodes.
         # (Adding or removing a validator changes the proposer order, so an old ledger would not validate.)
         same = bool(data) and set(data.get("chains", {})) == set(VALIDATORS) and all(k in data.get("keys", {}) for k in list(VALIDATORS) + list(ACTORS))
@@ -61,7 +62,11 @@ class Chain:
         self._make_net()
 
     def _save(self):
-        FILE.write_text(json.dumps({"keys": self.keys, "chains": self.chains, "online": self.online}))
+        payload = {"keys": self.keys, "chains": self.chains, "online": self.online}
+        if db.USE_PG:
+            db.ledger_save(payload)
+        else:
+            FILE.write_text(json.dumps(payload))
 
     def reset(self):
         with self.lock: self._fresh()

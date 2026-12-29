@@ -4,6 +4,6 @@ qrcode[pil]
 pillow
 pandas
 plotly
-web3
 psycopg[binary]
 python-dotenv
+web3

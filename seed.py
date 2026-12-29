@@ -35,14 +35,18 @@ def seed(chain=None):
                            next_due=today + timedelta(days=random.randint(-5, 120)))
     service.add_record(chain, "CW-001", "TREATMENT", today - timedelta(days=20), "Mastitis, antibiotic course 5 days", "Dr. Demo Vet")
     service.add_record(chain, "GT-002", "CHECKUP", today - timedelta(days=12), "Routine checkup, healthy", "Dr. Demo Vet")
+    milk_rows, exp_rows, inc_rows = [], [], []
     for d in range(30):
         day = str(today - timedelta(days=d)); revenue = 0
         for tag, _, sp, *_ in HERD:
             if sp in MILK_SPECIES:
                 lit = round(BASE[sp] + random.uniform(-1.5, 2.0) * (0.2 if sp == "Goat" else 1), 1)
-                db.run("INSERT INTO milk(tag,day,liters) VALUES(?,?,?)", (tag, day, lit))
+                milk_rows.append((tag, day, lit))
                 revenue += lit * DEFAULT_MILK_RATE[sp]
-        db.run("INSERT INTO expenses(day,category,amount,tag,note) VALUES(?,?,?,?,?)", (day, "Feed", random.randint(8500, 10500), None, "daily fodder and feed"))
-        db.run("INSERT INTO income(day,source,amount,tag) VALUES(?,?,?,?)", (day, "Milk sale", round(revenue * 0.97), None))
-    db.run("INSERT INTO expenses(day,category,amount,tag,note) VALUES(?,?,?,?,?)", (str(today - timedelta(days=20)), "Medicine", 3500, "CW-001", "mastitis treatment"))
-    db.run("INSERT INTO expenses(day,category,amount,tag,note) VALUES(?,?,?,?,?)", (str(today - timedelta(days=10)), "Labour", 30000, None, "monthly wages"))
+        exp_rows.append((day, "Feed", random.randint(8500, 10500), None, "daily fodder and feed"))
+        inc_rows.append((day, "Milk sale", round(revenue * 0.97), None))
+    exp_rows.append((str(today - timedelta(days=20)), "Medicine", 3500, "CW-001", "mastitis treatment"))
+    exp_rows.append((str(today - timedelta(days=10)), "Labour", 30000, None, "monthly wages"))
+    db.run_many("INSERT INTO milk(tag,day,liters) VALUES(?,?,?)", milk_rows)
+    db.run_many("INSERT INTO expenses(day,category,amount,tag,note) VALUES(?,?,?,?,?)", exp_rows)
+    db.run_many("INSERT INTO income(day,source,amount,tag) VALUES(?,?,?,?)", inc_rows)

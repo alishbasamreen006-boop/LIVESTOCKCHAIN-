@@ -31,10 +31,19 @@ auth.ensure_demo_users()
 def qr_png(url):
     buf = io.BytesIO(); qrcode.make(url).save(buf, format="PNG"); return buf.getvalue()
 
+def _due_map():
+    """Latest vaccination due date of every animal, loaded with ONE query (many small queries are slow over the internet)."""
+    cached = st.session_state.get("_due_cache")
+    if not cached or cached[0] != db.VERSION:
+        rows = db.q("SELECT r.tag, r.next_due FROM records r WHERE r.next_due!='' AND r.id=(SELECT MAX(r2.id) FROM records r2 WHERE r2.tag=r.tag AND r2.next_due!='')")
+        cached = (db.VERSION, {x["tag"]: x["next_due"] for x in rows})
+        st.session_state["_due_cache"] = cached
+    return cached[1]
+
 def vacc_status(tag):
-    r = db.q("SELECT next_due FROM records WHERE tag=? AND next_due!='' ORDER BY id DESC LIMIT 1", (tag,))
-    if not r: return "No vaccine schedule", "none"
-    days = (date.fromisoformat(r[0]["next_due"]) - date.today()).days
+    due = _due_map().get(tag)
+    if not due: return "No vaccine schedule", "none"
+    days = (date.fromisoformat(due) - date.today()).days
     if days < 0: return f"Vaccine OVERDUE ({-days} days)", "bad"
     if days <= 14: return f"Vaccine due in {days} days", "soon"
     return "Vaccinations OK", "ok"
@@ -166,10 +175,11 @@ elif page.endswith("Dashboard"):
         st.markdown("### Your herd")
         present = [s for s in SPECIES if any(a["species"] == s for a in active)]
         tiles = st.columns(len(present))
+        milk_by_species = {r["species"]: r["s"] for r in db.q("SELECT a.species, COALESCE(SUM(m.liters),0) s FROM milk m JOIN animals a ON a.tag=m.tag WHERE m.day>=? AND a.status='Active' GROUP BY a.species", (since7,))}
         for col, sp in zip(tiles, present):
             group = [a for a in active if a["species"] == sp]
             if sp in MILK_SPECIES:
-                tl = db.q("SELECT COALESCE(SUM(liters),0) s FROM milk WHERE day>=? AND tag IN (%s)" % ",".join("?" * len(group)), (since7, *[g["tag"] for g in group]))[0]["s"]
+                tl = milk_by_species.get(sp, 0)
                 sub = f"{tl / 7:,.0f} L milk per day"
             else:
                 sub = f"avg {sum(g['weight_kg'] or 0 for g in group) / len(group):,.0f} kg"
