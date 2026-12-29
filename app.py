@@ -103,32 +103,15 @@ if "user" not in st.session_state:
                     else:
                         st.error("Wrong username or password.")
         with t_reg:
-            pending = st.session_state.get("signup")
-            if not pending:
-                with st.form("register"):
-                    fn = st.text_input("Full name"); un = st.text_input("Username (a-z, 0-9)")
-                    em = st.text_input("Email")
-                    role = st.selectbox("I am a", auth.ROLES)
-                    p1 = st.text_input("Password (at least 6 characters)", type="password"); p2 = st.text_input("Repeat password", type="password")
-                    if st.form_submit_button("Send code", type="primary", use_container_width=True):
-                        if p1 != p2: st.error("The two passwords do not match.")
-                        else:
-                            ok, msg, new = auth.start_signup(un, fn, role, p1, em)
-                            if ok:
-                                st.session_state.signup = new; st.rerun()
-                            st.error(msg)
-            else:
-                st.info(f"Enter the 6-digit code sent to {pending['email']}. Check the spam folder too.")
-                with st.form("verify_code"):
-                    code = st.text_input("Verification code", max_chars=6)
-                    if st.form_submit_button("Verify and create account", type="primary", use_container_width=True):
-                        ok, msg = auth.finish_signup(pending, code)
-                        if ok:
-                            del st.session_state["signup"]; st.success(msg)
-                        else:
-                            st.error(msg)
-                if "signup" in st.session_state and st.button("Start again"):
-                    del st.session_state["signup"]; st.rerun()
+            with st.form("register", clear_on_submit=True):
+                fn = st.text_input("Full name"); un = st.text_input("Username (a-z, 0-9)")
+                role = st.selectbox("I am a", auth.ROLES)
+                p1 = st.text_input("Password (at least 6 characters)", type="password"); p2 = st.text_input("Repeat password", type="password")
+                if st.form_submit_button("Create account", type="primary", use_container_width=True):
+                    if p1 != p2: st.error("The two passwords do not match.")
+                    else:
+                        ok, msg = auth.create_user(un, fn, role, p1)
+                        (st.success if ok else st.error)(msg)
         st.markdown("</div>", unsafe_allow_html=True)
     st.stop()
 
