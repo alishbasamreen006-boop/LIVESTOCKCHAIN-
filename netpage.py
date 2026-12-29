@@ -40,6 +40,34 @@ def network_map(status):
     return fig
 
 
+def anchor_section(status):
+    """Public anchoring: writes the head hash agreed by the honest nodes to Sepolia."""
+    st.markdown("### Public anchor (Sepolia)")
+    good = [s for s in status if s["online"] and s["valid"]]
+    heads = [(s["head"], s["height"]) for s in good]
+    best = max(set(heads), key=heads.count) if heads else None
+    if not best or heads.count(best) < quorum():
+        st.warning(f"Anchoring needs at least {quorum()} valid, online nodes with the same head.")
+        return
+    head, height = best
+    st.caption(f"Head {head[:14]}... at height {height}. Only this fingerprint and the height are sent.")
+    if st.button("Anchor to Sepolia", type="primary"):
+        try:
+            from anchor import anchor_head
+            with st.spinner("Waiting for Sepolia to confirm..."):
+                link = anchor_head(head, height)
+            st.session_state["anchor_result"] = (head, link)
+        except Exception as e:
+            st.error(f"Anchoring failed: {e}")
+    saved = st.session_state.get("anchor_result")
+    if saved and saved[0] == head:
+        if saved[1]:
+            st.success("Anchored on Sepolia.")
+            st.link_button("View transaction on Etherscan", saved[1])
+        else:
+            st.info("This head is already anchored.")
+
+
 def render(chain):
     n = len(VALIDATORS); q = quorum()
     ui.pagehead("Blockchain Network", f"Our own blockchain: {n} validator nodes keep a copy each and check every block.")
@@ -88,6 +116,8 @@ def render(chain):
             f"2) Turn two nodes off and add a record: the network still works with {n - 2} nodes. "
             f"3) Turn a third node off and try again: the record is refused because fewer than {q} nodes are left. "
             f"4) Press Heal and Turn on to bring every node back in line.")
+
+    anchor_section(chain.node_status())
 
     st.markdown("### Block explorer")
     pick = st.selectbox("Show the chain held by", [s["id"] for s in status])
