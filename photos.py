@@ -18,7 +18,7 @@ from PIL import Image, ImageDraw, ImageOps
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 EXTS = (".jpg", ".jpeg", ".png", ".webp")
-DARK, GREEN, GOLD = "#1B4D32", "#2E7D4F", "#E3A72F"
+DARK, GREEN, GOLD = "#12306B", "#2563EB", "#E3A72F"
 
 
 def _slug(s):

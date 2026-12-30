@@ -11,7 +11,7 @@ from livestock import SPECIES, MILK_SPECIES, PLURAL, DEFAULT_MILK_RATE, BREEDS, 
 
 st.set_page_config(page_title="LivestockChain - Farm Management", page_icon=photos.favicon(), layout="wide")
 ui.inject()
-GREENS = ["#2E7D4F", "#E3A72F", "#3B82C4", "#8C6D46", "#7DBE6B", "#D9534F", "#6A5ACD"]
+GREENS = ["#2563EB", "#E3A72F", "#3B82C4", "#8C6D46", "#60A5FA", "#D9534F", "#6A5ACD"]
 
 
 @st.cache_resource
@@ -171,6 +171,9 @@ elif page.endswith("Dashboard"):
         with k[1]: ui.kpi("Milk (7 days)", f"{milk7:,.0f} L", "all milking animals", "blue")
         with k[2]: ui.kpi("Expenses (30d)", f"Rs {exp:,.0f}", "feed, labour, medicine", "gold")
         with k[3]: ui.kpi("Profit (30d)", f"Rs {inc - exp:,.0f}", "income minus expenses")
+        st.markdown("### Latest blocks on our chain")
+        honest = [s for s in chain.node_status() if s["online"] and s["valid"]]
+        if honest: ui.blockstrip(chain.chains[honest[0]["id"]])
 
         st.markdown("### Your herd")
         present = [s for s in SPECIES if any(a["species"] == s for a in active)]

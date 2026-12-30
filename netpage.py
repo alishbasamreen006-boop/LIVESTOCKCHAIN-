@@ -7,9 +7,9 @@ import db, service, ui
 from blockchain import VALIDATORS, NODE_INFO, quorum
 
 CSS = """<style>
-.node{background:#fff;border:2px solid #D8E3DA;border-radius:18px;padding:14px 18px;margin-bottom:8px}
+.node{background:#fff;border:2px solid #BFD3F7;border-radius:6px;padding:14px 18px;box-shadow:5px 5px 0 #D3DEF3;margin-bottom:8px}
 .node.bad{border-color:#B03A2E;background:#FFF3F1}.node.off{opacity:.55;background:#F1F1EC}
-.node h4{margin:0 0 4px 0;color:#0F3D2E}.node .s{font-size:.82rem;color:#5C6B62}
+.node h4{margin:0 0 4px 0;color:#0B2559}.node .s{font-size:.82rem;color:#5B6B8C}
 .pill{display:inline-block;padding:3px 12px;border-radius:14px;font-weight:700;font-size:.82rem;margin-top:6px}
 .pill.ok{background:#BFE0C8;color:#14532d}.pill.bad{background:#F6D6D2;color:#8d241f}.pill.off{background:#E6E3D8;color:#555}
 </style>"""
@@ -28,15 +28,15 @@ def network_map(status):
             target[0].extend([pos[a][0], pos[b][0], None]); target[1].extend([pos[a][1], pos[b][1], None])
     fig = go.Figure()
     fig.add_trace(go.Scatter(x=ex_bad, y=ey_bad, mode="lines", line=dict(color="rgba(150,150,150,.45)", width=1.5, dash="dot"), hoverinfo="skip"))
-    fig.add_trace(go.Scatter(x=ex_ok, y=ey_ok, mode="lines", line=dict(color="rgba(46,125,79,.55)", width=2), hoverinfo="skip"))
-    colours = ["#C0392B" if not s["valid"] else ("#9AA39B" if not s["online"] else "#2E7D4F") for s in status]
+    fig.add_trace(go.Scatter(x=ex_ok, y=ey_ok, mode="lines", line=dict(color="rgba(37,99,235,.55)", width=2), hoverinfo="skip"))
+    colours = ["#C0392B" if not s["valid"] else ("#9AA39B" if not s["online"] else "#2563EB") for s in status]
     state = ["TAMPERED" if not s["valid"] else ("OFFLINE" if not s["online"] else "VALID") for s in status]
     fig.add_trace(go.Scatter(x=[pos[i][0] for i in ids], y=[pos[i][1] for i in ids], mode="markers+text", text=[f"{s['id']}<br>{st_}" for s, st_ in zip(status, state)],
                              textposition=["top center" if pos[s["id"]][1] > 0.5 else "bottom center" if pos[s["id"]][1] < -0.5 else "middle right" if pos[s["id"]][0] > 0 else "middle left" for s in status],
-                             marker=dict(size=34, color=colours, line=dict(color="#ffffff", width=3)), hovertext=[f"{s['label']}: {s['height']} blocks" for s in status], hoverinfo="text"))
+                             marker=dict(symbol="square", size=34, color=colours, line=dict(color="#ffffff", width=3)), hovertext=[f"{s['label']}: {s['height']} blocks" for s in status], hoverinfo="text"))
     fig.update_layout(showlegend=False, height=420, margin=dict(l=70, r=70, t=30, b=30), paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)",
                       xaxis=dict(visible=False, range=[-1.7, 1.7]), yaxis=dict(visible=False, range=[-1.4, 1.4]),
-                      annotations=[dict(x=0, y=0, text=f"Every node is connected to every other node<br>A record needs {quorum()} of {n} valid, online nodes", showarrow=False, bgcolor="rgba(255,255,255,.92)", borderpad=6, font=dict(size=13, color="#1B4D32"))])
+                      annotations=[dict(x=0, y=0, text=f"Every node is connected to every other node<br>A record needs {quorum()} of {n} valid, online nodes", showarrow=False, bgcolor="rgba(255,255,255,.92)", borderpad=6, font=dict(size=13, color="#12306B"))])
     return fig
 
 
@@ -74,6 +74,9 @@ def render(chain):
     st.markdown(CSS, unsafe_allow_html=True)
     st.caption(f"Each record is signed by the person who made it. Validators take turns adding blocks (proof of authority). "
                f"A record needs at least {q} of {n} valid, online nodes. Only fingerprints go on the chain, full records stay in the database.")
+    st.markdown("#### Latest blocks")
+    honest = [s for s in chain.node_status() if s["online"] and s["valid"]]
+    if honest: ui.blockstrip(chain.chains[honest[0]["id"]])
     status = chain.node_status()
     st.plotly_chart(network_map(status), width="stretch")
 
