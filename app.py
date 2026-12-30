@@ -11,7 +11,7 @@ from livestock import SPECIES, MILK_SPECIES, PLURAL, DEFAULT_MILK_RATE, BREEDS, 
 
 st.set_page_config(page_title="LivestockChain - Farm Management", page_icon=photos.favicon(), layout="wide")
 ui.inject()
-GREENS = ["#2563EB", "#E3A72F", "#3B82C4", "#8C6D46", "#60A5FA", "#D9534F", "#6A5ACD"]
+GREENS = ["#1D6FB8", "#E3A72F", "#3B82C4", "#8C6D46", "#3B8EDB", "#D9534F", "#6A5ACD"]
 
 
 @st.cache_resource
@@ -95,17 +95,19 @@ if "tag" in st.query_params:
 
 # ======================= LOGIN / REGISTER =======================
 if "user" not in st.session_state:
-    ui.hero("LivestockChain", "Trusted digital records for every animal on the farm: health, milk, profit and sales, secured by blockchain.")
+    ui.topbar()
+    ui.hero("Livestock<em>Chain</em>", "Trusted digital records for every animal on the farm: health, milk, profit and sales, secured by blockchain.")
     left, mid = st.columns([1.15, 1], gap="large")
     with left:
         ui.collage()
     with mid:
         st.markdown('<div class="loginbox">', unsafe_allow_html=True)
-        t_login, t_reg = st.tabs(["Login", "New Account"])
+        t_login, t_reg = st.tabs([":material/person: Login", ":material/add_circle: New Account"])
         with t_login:
             with st.form("login"):
-                u = st.text_input("Username"); p = st.text_input("Password", type="password")
-                if st.form_submit_button("Login", type="primary", use_container_width=True):
+                u = st.text_input("Username", placeholder="Enter your username", icon=":material/person:")
+                p = st.text_input("Password", type="password", placeholder="Enter your password", icon=":material/lock:")
+                if st.form_submit_button("Login", icon=":material/login:", type="primary", use_container_width=True):
                     user = auth.login(u, p)
                     if user:
                         st.session_state.user = user; st.rerun()

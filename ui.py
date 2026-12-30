@@ -1,70 +1,146 @@
 import streamlit as st
 import photos
 
-GREEN, DARK, CREAM, GOLD = "#2563EB", "#12306B", "#F6F9FF", "#E3A72F"
+GREEN, DARK, CREAM, GOLD = "#1D6FB8", "#155A96", "#F6FAFF", "#E3A72F"
 
 CSS = f"""
 <style>
 .block-container {{ padding-top: 1.4rem; padding-bottom: 3rem; max-width: 1250px; }}
-h1, h2, h3 {{ color: {DARK}; letter-spacing: -0.2px; font-family: Georgia, 'Times New Roman', serif; }}
-[data-testid="stSidebar"] {{ background: #EAF1FD; border-right: 1px solid #C9D8F2; }}
+h1, h2, h3 {{ color: {DARK}; letter-spacing: -0.2px; }}
+[data-testid="stSidebar"] {{ background: #E3EFFC; border-right: 1px solid #C3DAF3; }}
 .brand {{ display:flex; align-items:center; gap:12px; background: {DARK}; color:#fff; border-radius: 14px; padding: 14px 16px; margin-bottom: 10px; }}
 .brand img {{ width:34px; height:34px; }}
-.brand b {{ font-size: 1.2rem; font-family: Georgia, serif; letter-spacing:.2px; }} .brand span {{ opacity:.8; font-size:.78rem; }}
-.userchip {{ background:#fff; border:1px solid #C9D8F2; border-radius:12px; padding:10px 14px; margin-bottom:8px; }}
-.userchip small {{ color:#5B6B8C; }}
+.brand b {{ font-size: 1.2rem; letter-spacing:.2px; }} .brand span {{ opacity:.8; font-size:.78rem; }}
+.userchip {{ background:#fff; border:1px solid #C3DAF3; border-radius:12px; padding:10px 14px; margin-bottom:8px; }}
+.userchip small {{ color:#4F6B70; }}
 .hero {{ position:relative; display:flex; align-items:center; min-height:230px; border-radius:18px; overflow:hidden; margin-bottom:18px;
-        box-shadow: 0 8px 24px rgba(18,48,107,.22); background-size:cover; background-position:center; }}
+        box-shadow: 0 8px 24px rgba(21,90,150,.22); background-size:cover; background-position:center; }}
 .hero .txt {{ position:relative; padding: 34px 42px; max-width:64%; color:#fff; }}
-.hero h1 {{ color:#fff; margin:0; font-size: 2.3rem; font-family: Georgia, serif; }}
+.hero h1 {{ color:#fff; margin:0; font-size: 2.3rem; }}
 .hero .rule {{ width:58px; height:3px; background:{GOLD}; margin:12px 0 14px; }}
 .hero p {{ margin:0; opacity:.95; font-size: 1.04rem; line-height:1.5; }}
-.pagehead {{ border-left:5px solid {GOLD}; background:#EEF4FF; border-radius:6px 14px 14px 6px; padding: 14px 22px; margin-bottom: 18px; }}
-.pagehead h2 {{ margin:0; font-size:1.55rem; }} .pagehead p {{ margin:2px 0 0; color:#5B6B8C; font-size:.93rem; }}
-.kpi {{ background:#fff; border-radius:14px; padding:16px 18px; border:1px solid #D3DEF3; box-shadow: 0 2px 10px rgba(0,0,0,.05); border-left: 5px solid {GREEN}; }}
-.kpi .l {{ color:#5B6B8C; font-size:.78rem; text-transform:uppercase; letter-spacing:.8px; }}
+.pagehead {{ border-left:5px solid {GOLD}; background:#E9F3FE; border-radius:6px 14px 14px 6px; padding: 14px 22px; margin-bottom: 18px; }}
+.pagehead h2 {{ margin:0; font-size:1.55rem; }} .pagehead p {{ margin:2px 0 0; color:#4F6B70; font-size:.93rem; }}
+.kpi {{ background:#fff; border-radius:14px; padding:16px 18px; border:1px solid #CDE0F5; box-shadow: 0 2px 10px rgba(0,0,0,.05); border-left: 5px solid {GREEN}; }}
+.kpi .l {{ color:#4F6B70; font-size:.78rem; text-transform:uppercase; letter-spacing:.8px; }}
 .kpi .v {{ font-size:1.85rem; font-weight:700; color:{DARK}; line-height:1.25; }}
-.kpi .s {{ font-size:.82rem; color:#5B6B8C; }}
+.kpi .s {{ font-size:.82rem; color:#4F6B70; }}
 .kpi.gold {{ border-left-color:{GOLD}; }} .kpi.red {{ border-left-color:#C0392B; }} .kpi.blue {{ border-left-color:#3B82C4; }}
-.acard {{ background:#fff; border:1px solid #D3DEF3; border-radius:14px; padding:8px 8px 12px; box-shadow:0 2px 10px rgba(0,0,0,.05); margin-bottom:14px; }}
-.acard img, .stile img, .star img {{ width:100%; aspect-ratio:4/3; object-fit:cover; display:block; border-radius:10px; background:#E8EEF9; }}
+.acard {{ background:#fff; border:1px solid #CDE0F5; border-radius:14px; padding:8px 8px 12px; box-shadow:0 2px 10px rgba(0,0,0,.05); margin-bottom:14px; }}
+.acard img, .stile img, .star img {{ width:100%; aspect-ratio:4/3; object-fit:cover; display:block; border-radius:10px; background:#E5F0FB; }}
 .acard .nm {{ font-weight:700; font-size:1.05rem; color:{DARK}; margin:8px 6px 0; }}
-.acard .meta {{ color:#5B6B8C; font-size:.82rem; margin:0 6px; }}
+.acard .meta {{ color:#4F6B70; font-size:.82rem; margin:0 6px; }}
 .acard .chip {{ margin-left:6px; }}
 .chip {{ display:inline-block; padding:2px 10px; border-radius:20px; font-size:.75rem; font-weight:600; margin-top:6px; }}
 .chip.ok {{ background:#DDF3E3; color:#1d7a3e; }} .chip.soon {{ background:#FFF1CC; color:#9a6b00; }} .chip.bad {{ background:#FBD9D7; color:#b02a25; }} .chip.none {{ background:#EEE; color:#666; }}
 .alert {{ border-radius:10px; padding:12px 18px; margin-bottom:14px; font-size:.95rem; }}
 .alert.bad {{ background:#FBE9E7; border-left:5px solid #C0392B; color:#8d241f; }} .alert.ok {{ background:#E8F4EA; border-left:5px solid {GREEN}; color:#1d6b38; }}
-.stile {{ background:#fff; border:1px solid #D3DEF3; border-radius:14px; padding:8px 8px 12px; text-align:center; box-shadow:0 2px 10px rgba(0,0,0,.05); }}
-.stile .n {{ font-size:1.9rem; font-weight:700; color:{DARK}; line-height:1.1; margin-top:8px; }} .stile .t {{ font-weight:600; color:{DARK}; }} .stile .s {{ color:#5B6B8C; font-size:.8rem; }}
+.stile {{ background:#fff; border:1px solid #CDE0F5; border-radius:14px; padding:8px 8px 12px; text-align:center; box-shadow:0 2px 10px rgba(0,0,0,.05); }}
+.stile .n {{ font-size:1.9rem; font-weight:700; color:{DARK}; line-height:1.1; margin-top:8px; }} .stile .t {{ font-weight:600; color:{DARK}; }} .stile .s {{ color:#4F6B70; font-size:.8rem; }}
 .star {{ display:flex; gap:18px; align-items:center; background:#FBF6E6; border:1px solid #ecdca8; border-radius:14px; padding:12px 16px; }}
 .star .pic {{ width:42%; }}
 .star h4 {{ margin:0; color:{DARK}; }} .star .big {{ font-size:2rem; font-weight:700; color:#8a5f00; }}
-.loginbox {{ background:#fff; border:1px solid #D3DEF3; border-radius:16px; padding: 10px 18px 6px; box-shadow:0 6px 22px rgba(0,0,0,.07); }}
+.loginbox {{ background:#fff; border:1px solid #CDE0F5; border-radius:16px; padding: 10px 18px 6px; box-shadow:0 6px 22px rgba(0,0,0,.07); }}
 .demo {{ background:#FFF8E1; border:1px dashed {GOLD}; border-radius:10px; padding:10px 14px; font-size:.86rem; color:#6b5200; }}
 div.stButton > button, div.stFormSubmitButton > button {{ border-radius: 10px; font-weight:600; }}
 div.stFormSubmitButton > button[kind="primary"], div.stButton > button[kind="primary"] {{ background: {GREEN}; border-color: {GREEN}; }}
 .collage {{ display:grid; grid-template-columns:1fr 1fr; gap:10px; }}
 .collage .c {{ position:relative; border-radius:14px; overflow:hidden; box-shadow:0 4px 14px rgba(0,0,0,.12); }}
 .collage .c img {{ width:100%; aspect-ratio:4/3; object-fit:cover; display:block; }}
-.collage .c span {{ position:absolute; left:0; right:0; bottom:0; padding:22px 12px 8px; color:#fff; font-family:Georgia,serif; font-size:1.02rem; letter-spacing:.5px;
-                   background:linear-gradient(180deg, transparent, rgba(11,37,89,.85)); }}
+.collage .c span {{ position:absolute; left:0; right:0; bottom:0; padding:22px 12px 8px; color:#fff;  font-size:1.02rem; letter-spacing:.5px;
+                   background:linear-gradient(180deg, transparent, rgba(12,52,104,.85)); }}
 .points {{ display:flex; gap:10px; margin-top:12px; }}
-.points div {{ flex:1; background:#EEF4FF; border-top:3px solid {GOLD}; border-radius:8px; padding:8px 10px; font-size:.82rem; color:{DARK}; text-align:center; }}
+.points div {{ flex:1; background:#E9F3FE; border-top:3px solid {GOLD}; border-radius:8px; padding:8px 10px; font-size:.82rem; color:{DARK}; text-align:center; }}
 /* block style */
-.kpi {{ border-radius:6px; border-left:1px solid #D3DEF3; border-top:5px solid {GREEN}; }}
-.kpi.gold {{ border-top-color:{GOLD}; }} .kpi.red {{ border-top-color:#C0392B; }} .kpi.blue {{ border-top-color:#38BDF8; }}
+.kpi {{ border-radius:6px; border-left:1px solid #CDE0F5; border-top:5px solid {GREEN}; }}
+.kpi.gold {{ border-top-color:{GOLD}; }} .kpi.red {{ border-top-color:#C0392B; }} .kpi.blue {{ border-top-color:#3B8EDB; }}
 .brand {{ border-radius:6px; }} .acard, .stile, .userchip {{ border-radius:6px; }}
 .chain {{ display:flex; align-items:stretch; overflow-x:auto; padding:4px 0 12px; margin-bottom:8px; }}
-.blk {{ flex:0 0 172px; background:linear-gradient(150deg,#12306B,#2563EB); color:#fff; border-radius:8px; padding:10px 12px; box-shadow:4px 4px 0 #BFD3F7; }}
+.blk {{ flex:0 0 172px; background:linear-gradient(150deg,#155A96,#1D6FB8); color:#fff; border-radius:8px; padding:10px 12px; box-shadow:4px 4px 0 #AFCFF0; }}
 .blk b {{ display:block; font-size:.95rem; }} .blk span {{ display:block; font-size:.74rem; opacity:.9; font-family:monospace; }}
-.link {{ flex:0 0 34px; align-self:center; height:4px; margin:0 4px 0 6px; background:repeating-linear-gradient(90deg,#2563EB 0 8px,transparent 8px 12px); }}
+.link {{ flex:0 0 34px; align-self:center; height:4px; margin:0 4px 0 6px; background:repeating-linear-gradient(90deg,#1D6FB8 0 8px,transparent 8px 12px); }}
 footer {{ visibility: hidden; }}
+</style>
+"""
+
+def _svg(x):
+    from urllib.parse import quote
+    return "url('data:image/svg+xml," + quote(x) + "')"
+
+def _cube(x, y, s, o):
+    return (f'<g transform="translate({x},{y}) scale({s})" opacity="{o}" stroke="#2A74B8" stroke-width="1.5" stroke-linejoin="round">'
+            '<path d="M24 0 48 12 24 24 0 12Z" fill="#CFE6FA"/><path d="M0 12 24 24V52L0 40Z" fill="#93C5F0"/><path d="M48 12 24 24V52L48 40Z" fill="#5A9EDB"/></g>')
+
+# a few small linked blocks that sit in the page corners
+_BLOCKS = ('<svg xmlns="http://www.w3.org/2000/svg" width="170" height="330">'
+           '<path d="M112 46 52 122 122 196 66 276" fill="none" stroke="#2A74B8" stroke-opacity=".35" stroke-width="1.5" stroke-dasharray="5 5"/>'
+           + _cube(92, 14, .9, .85) + _cube(30, 100, .7, .7) + _cube(102, 176, .8, .75) + _cube(48, 260, .6, .55) + '</svg>')
+_WAVE = ('<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="150" viewBox="0 0 1440 150" preserveAspectRatio="none">'
+         '<path d="M0 95C260 30 470 150 760 100S1230 40 1440 80V150H0Z" fill="#3B8EDB" fill-opacity=".16"/>'
+         '<path d="M0 125C320 80 560 160 880 125S1260 85 1440 115V150H0Z" fill="#1D6FB8" fill-opacity=".16"/></svg>')
+
+THEME = """
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Tinos:wght@400;700&display=swap');
+html, body, .stApp, .stMarkdown, p, label, input, textarea, button, li, td, th, h1, h2, h3, h4, [data-baseweb="select"], .stMarkdown div, .stMarkdown span, .stMarkdown b { font-family: 'Times New Roman', Tinos, 'Liberation Serif', serif !important; }
+p, label, input { font-size: 1.07rem; }
+.stApp { background: __BLOCKS__ right 0 top 90px no-repeat fixed, __WAVE__ bottom left / 100% 150px no-repeat fixed, linear-gradient(135deg, #FFFFFF 0%, #EEF6FE 55%, #DCEBFB 100%) fixed; }
+header[data-testid="stHeader"] { background: transparent; }
+.block-container { padding-right: 6rem; padding-left: 3rem; }
+h1, h2, h3, h4 { color: #111111; }
+[data-testid="stSidebar"] { background: linear-gradient(180deg, #EEF6FE, #DCEBFB); border-right: 1px solid #C3DAF3; }
+.navbrand { display:flex; align-items:center; gap:12px; font-size:1.9rem; font-weight:700; color:#111111; } .navbrand img { width:46px; height:46px; }
+.navbrand em, .hero h1 em { font-style:normal; color:#1D6FB8; } .hero h1 em { color:#A9D4FF; }
+.hero { border-radius:14px; min-height:200px; }
+.hero h1 { font-size:2.8rem; }
+.hero .txt { border-left:4px solid #A9D4FF; margin-left:26px; padding:8px 22px; }
+.hero .rule { display:none; }
+.pagehead { background:#FFFFFF; border:1px solid #CDE0F5; border-left:6px solid #1D6FB8; box-shadow:0 4px 14px rgba(21,90,150,.08); }
+[data-testid="stForm"] { background:#FFFFFF; border:1px solid #CDE0F5; border-radius:14px; box-shadow:0 10px 28px rgba(21,90,150,.12); padding:22px; }
+[data-testid="stTextInputRootElement"] { border-radius:8px; }
+.loginbox { display:none; }
+.points div { background:#FFFFFF; border:1px solid #CDE0F5; border-radius:12px; display:flex; align-items:center; justify-content:center; gap:10px; font-size:1rem; font-weight:700; color:#111111; box-shadow:0 4px 12px rgba(21,90,150,.10); }
+.points svg { flex:0 0 26px; }
+.blk { background:linear-gradient(150deg,#155A96,#1D6FB8); box-shadow:4px 4px 0 #AFCFF0; border:0; } .blk span { font-family:'Courier New', monospace !important; }
+.link { background:repeating-linear-gradient(90deg,#1D6FB8 0 8px,transparent 8px 12px); }
+div.stButton > button, div.stFormSubmitButton > button, div.stDownloadButton > button, [data-testid="stPopover"] button, a[data-testid^="stBaseLinkButton"] {
+  min-height:48px; border-radius:9px; border:1px solid #1D6FB8; background:#FFFFFF; color:#155A96; }
+div.stButton > button p, div.stFormSubmitButton > button p, [data-testid="stPopover"] button p { font-size:1.12rem; font-weight:700; }
+div.stFormSubmitButton > button[kind^="primary"], div.stButton > button[kind="primary"] { background:linear-gradient(90deg,#155A96,#1D6FB8); border:0; color:#FFFFFF; min-height:52px; }
+div.stButton > button:hover, [data-testid="stPopover"] button:hover { border-color:#1D6FB8; color:#1D6FB8; }
+div.stFormSubmitButton > button[kind^="primary"]:hover, div.stButton > button[kind="primary"]:hover { color:#FFFFFF; filter:brightness(1.1); }
+[data-testid="stSidebar"] [data-testid="stRadio"], [data-testid="stSidebar"] [data-testid="stRadio"] > div, [data-testid="stSidebar"] [role="radiogroup"] { width:100% !important; }
+[data-testid="stSidebar"] [role="radiogroup"] label { width:100%; background:#FFFFFF; border:1px solid #C3DAF3; border-radius:9px; padding:10px 12px; margin-bottom:6px; }
+[data-testid="stSidebar"] [role="radiogroup"] label:has(input:checked) { background:#155A96; border-color:#155A96; }
+[data-testid="stSidebar"] [role="radiogroup"] label:has(input:checked) p { color:#FFFFFF; }
+[data-testid="stSidebar"] [role="radiogroup"] p { font-size:1.12rem; }
+button[data-baseweb="tab"] p, [data-testid="stTab"] p { font-size:1.18rem; font-weight:700; }
+/* black writing on light surfaces */
+h1, h2, h3, h4, p, label, li, td, th { color:#111111; }
+.navbrand, .userchip, .userchip small, .kpi .l, .kpi .v, .kpi .s, .acard .nm, .acard .meta, .stile .n, .stile .t, .stile .s, .star, .star h4, .star .meta, .node h4, .node .s, .pagehead p, .points div, [data-testid="stCaptionContainer"] p { color:#111111 !important; opacity:1; } [data-testid="stCaptionContainer"] { opacity:1; color:#111111; }
+.hero h1, .hero p, .blk, .blk b, .blk span, .brand, .brand b, .brand span, .collage .c span { color:#FFFFFF !important; }
+.hero h1 em { color:#A9D4FF !important; }
+div.stFormSubmitButton > button[kind^="primary"] p, div.stButton > button[kind="primary"] p, [data-testid="stSidebar"] [role="radiogroup"] label:has(input:checked) p { color:#FFFFFF !important; }
+@media (max-width: 900px) { .stApp { background: linear-gradient(135deg,#FFFFFF,#E3EFFC) fixed; } .block-container { padding-left:1rem; padding-right:1rem; } }
 </style>
 """
 
 def inject():
     st.markdown(CSS, unsafe_allow_html=True)
+    st.markdown(THEME.replace("__BLOCKS__", _svg(_BLOCKS)).replace("__WAVE__", _svg(_WAVE)), unsafe_allow_html=True)
+
+def topbar():
+    """Logo and four working information buttons for the login page."""
+    c = st.columns([3.2, 1, 1, 1, 1.2], vertical_alignment="center")
+    c[0].markdown(f'<div class="navbrand"><img src="{photos.mark_uri()}"/><span>Livestock<em>Chain</em></span></div>', unsafe_allow_html=True)
+    with c[1].popover("About", icon=":material/info:", use_container_width=True):
+        st.write("LivestockChain keeps digital records for every animal on a farm and uses blockchain to show whether a record has been changed. Final Year Project, Department of Business Studies, Namal University Mianwali.")
+    with c[2].popover("Features", icon=":material/verified:", use_container_width=True):
+        st.markdown("- Animal registry with QR code\n- Health, milk and expense records\n- Sale and transfer history\n- Five-validator blockchain with Sepolia anchor")
+    with c[3].popover("Help", icon=":material/help:", use_container_width=True):
+        st.write("Log in with your username and password. New users can open the New Account tab.")
+    with c[4].popover("Contact Us", icon=":material/send:", use_container_width=True):
+        st.write("Alishba Samreen and Imad Wasim, Namal University Mianwali. Supervisor: Dr. Shoaib Irshad.")
 
 def brand():
     st.sidebar.markdown(f'<div class="brand"><img src="{photos.mark_uri()}"/><div><b>LivestockChain</b><br><span>Blockchain Livestock Management</span></div></div>', unsafe_allow_html=True)
@@ -72,7 +148,7 @@ def brand():
 def hero(title, subtitle):
     cover = photos.cover_uri()
     if cover:
-        bg = (f"background-image: linear-gradient(90deg, rgba(11,37,89,.93) 0%, rgba(11,37,89,.80) 42%, rgba(11,37,89,.10) 100%), url('{cover}');")
+        bg = (f"background-image: linear-gradient(90deg, rgba(12,52,104,.93) 0%, rgba(12,52,104,.80) 42%, rgba(12,52,104,.10) 100%), url('{cover}');")
     else:
         bg = (f"background-image: url('{photos.pattern_uri()}'), linear-gradient(120deg, {DARK} 0%, {GREEN} 100%); background-size: 120px 104px, cover;")
     st.markdown(f'<div class="hero" style="{bg}"><div class="txt"><h1>{title}</h1><div class="rule"></div><p>{subtitle}</p></div></div>', unsafe_allow_html=True)
@@ -105,10 +181,10 @@ def animal_card(a, status, css):
 def collage(species=("Cow", "Buffalo", "Goat", "Sheep")):
     tiles = "".join(f'<div class="c"><img src="{photos.animal_uri(s)}"/><span>{s}</span></div>' for s in species)
     st.markdown(f'<div class="collage">{tiles}</div>'
-                '<div class="points"><div>Digital ID for every animal</div><div>Health and milk records</div><div>Blockchain-verified history</div></div>',
+                '<div class="points"><div><svg width="26" height="26" viewBox="0 0 24 24" fill="#155A96"><path d="M12 2 4 5v6c0 5 3.4 9.3 8 11 4.6-1.7 8-6 8-11V5z"/><path d="m8 12 3 3 5-6" stroke="#fff" stroke-width="2" fill="none"/></svg>Digital ID for every animal</div><div><svg width="26" height="26" viewBox="0 0 24 24" fill="#1D6FB8"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 8c0 4 16 4 16 0v4c0 4-16 4-16 0zM4 15c0 4 16 4 16 0v4c0 4-16 4-16 0z"/></svg>Health and milk records</div><div><svg width="26" height="26" viewBox="0 0 24 24" fill="#1D6FB8"><path d="m12 2 9 5-9 5-9-5zM3 9l8 4.5V22l-8-4.5zM21 9l-8 4.5V22l8-4.5z"/></svg>Blockchain-verified history</div></div>',
                 unsafe_allow_html=True)
 
-def blockstrip(blocks, count=5):
+def blockstrip(blocks, count=4):
     """The newest blocks of the chain, drawn as linked boxes."""
     cards = []
     for b in list(blocks)[-count:]:
