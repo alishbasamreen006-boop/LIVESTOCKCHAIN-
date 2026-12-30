@@ -57,10 +57,10 @@ def sheds():
     return [r["shed"] for r in db.q("SELECT DISTINCT shed FROM animals WHERE shed IS NOT NULL ORDER BY shed")]
 
 def gallery(items, per_row=4):
-    cols = st.columns(per_row)
+    cols = st.columns(per_row); proofs = ui.block_map(chain)
     for i, a in enumerate(items):
         s, css = vacc_status(a["tag"])
-        with cols[i % per_row]: ui.animal_card(a, s, css)
+        with cols[i % per_row]: ui.animal_card(a, s, css, proofs.get(a["tag"]))
 
 def verify_view(tag):
     animal = db.q("SELECT * FROM animals WHERE tag=?", (tag,))
@@ -70,7 +70,7 @@ def verify_view(tag):
     results, missing, all_ok = service.verify(chain, tag)
     left, right = st.columns([1, 2])
     with left:
-        s, css = vacc_status(tag); ui.animal_card(a, s, css)
+        s, css = vacc_status(tag); ui.animal_card(a, s, css, ui.block_map(chain).get(tag))
     with right:
         if all_ok:
             st.success("HISTORY VERIFIED: every record matches its blockchain fingerprint.")
@@ -90,11 +90,13 @@ def verify_view(tag):
 
 # ======================= PUBLIC PAGE (QR scan, no login) =======================
 if "tag" in st.query_params:
+    ui.appbar(chain)
     ui.pagehead("Verified Animal History", "This history has been checked against blockchain fingerprints.")
     verify_view(st.query_params["tag"]); st.stop()
 
 # ======================= LOGIN / REGISTER =======================
 if "user" not in st.session_state:
+    ui.appbar(chain)
     ui.topbar()
     ui.hero("Livestock<em>Chain</em>", "Trusted digital records for every animal on the farm: health, milk, profit and sales, secured by blockchain.")
     left, mid = st.columns([1.15, 1], gap="large")
@@ -124,6 +126,9 @@ if "user" not in st.session_state:
                         ok, msg = auth.create_user(un, fn, role, p1)
                         (st.success if ok else st.error)(msg)
         st.markdown("</div>", unsafe_allow_html=True)
+    st.markdown("#### How a record reaches the blockchain")
+    ui.flow(chain)
+    ui.blockstrip(chain.consensus_chain() or [])
     st.stop()
 
 # ======================= MAIN APP (logged in) =======================
@@ -144,12 +149,14 @@ animals = db.q("SELECT * FROM animals ORDER BY tag")
 tags = [a["tag"] for a in animals]
 
 # ---------- Dashboard ----------
+ui.appbar(chain)
 if page.endswith("Blockchain Network"):
     netpage.render(chain)
 
 elif page.endswith("Dashboard"):
     first = user["full_name"].split()[0] if user["full_name"] else ""
-    ui.hero(f"Welcome back, {first}!", "Today on your farm: animals, milk, expenses and profit at a glance.")
+    ui.pagehead(f"Welcome back, {first}", "Every entry you make is signed, checked by validators and written into a linked block.")
+    ui.flow(chain)
     if not animals:
         st.info("No data yet. Press 'Load dummy demo data' in the sidebar, or register your first animal.")
     else:
@@ -173,9 +180,9 @@ elif page.endswith("Dashboard"):
         with k[1]: ui.kpi("Milk (7 days)", f"{milk7:,.0f} L", "all milking animals", "blue")
         with k[2]: ui.kpi("Expenses (30d)", f"Rs {exp:,.0f}", "feed, labour, medicine", "gold")
         with k[3]: ui.kpi("Profit (30d)", f"Rs {inc - exp:,.0f}", "income minus expenses")
-        st.markdown("### Latest blocks on our chain")
-        honest = [s for s in chain.node_status() if s["online"] and s["valid"]]
-        if honest: ui.blockstrip(chain.chains[honest[0]["id"]])
+        st.markdown("### Live ledger")
+        ui.blockstrip(chain.consensus_chain() or [])
+        ui.ledger(chain)
 
         st.markdown("### Your herd")
         present = [s for s in SPECIES if any(a["species"] == s for a in active)]

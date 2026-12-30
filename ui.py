@@ -84,7 +84,7 @@ THEME = """
 @import url('https://fonts.googleapis.com/css2?family=Tinos:wght@400;700&display=swap');
 html, body, .stApp, .stMarkdown, p, label, input, textarea, button, li, td, th, h1, h2, h3, h4, [data-baseweb="select"], .stMarkdown div, .stMarkdown span, .stMarkdown b { font-family: 'Times New Roman', Tinos, 'Liberation Serif', serif !important; }
 p, label, input { font-size: 1.07rem; }
-.stApp { background: __BLOCKS__ right 0 top 90px no-repeat fixed, __WAVE__ bottom left / 100% 150px no-repeat fixed, linear-gradient(135deg, #FFFFFF 0%, #EEF6FE 55%, #DCEBFB 100%) fixed; }
+.stApp { background:#DCEAF9; }
 header[data-testid="stHeader"] { background: transparent; }
 .block-container { padding-right: 6rem; padding-left: 3rem; }
 h1, h2, h3, h4 { color: #111111; }
@@ -121,7 +121,30 @@ h1, h2, h3, h4, p, label, li, td, th { color:#111111; }
 .hero h1, .hero p, .blk, .blk b, .blk span, .brand, .brand b, .brand span, .collage .c span { color:#FFFFFF !important; }
 .hero h1 em { color:#A9D4FF !important; }
 div.stFormSubmitButton > button[kind^="primary"] p, div.stButton > button[kind="primary"] p, [data-testid="stSidebar"] [role="radiogroup"] label:has(input:checked) p { color:#FFFFFF !important; }
-@media (max-width: 900px) { .stApp { background: linear-gradient(135deg,#FFFFFF,#E3EFFC) fixed; } .block-container { padding-left:1rem; padding-right:1rem; } }
+/* one connected panel */
+.block-container { background:#FFFFFF; border:1px solid #B9D3F1; border-radius:14px; box-shadow:0 12px 34px rgba(21,90,150,.14); padding:0 1.6rem 1.6rem !important; margin:3.2rem auto 1.5rem; max-width:1220px; overflow:hidden; }
+[data-testid="stVerticalBlock"] { gap:.7rem; }
+.appbar { display:flex; flex-wrap:wrap; align-items:stretch; background:#0F3F73; margin:0 -1.6rem; padding:0 1.6rem; border-bottom:4px solid #4A9BE8; }
+.appbar, .appbar * { color:#FFFFFF !important; text-decoration:none; }
+.ab-brand { display:flex; align-items:center; gap:10px; font-size:1.55rem; font-weight:700; margin-right:auto; padding:12px 0; } .ab-brand img { width:36px; height:36px; }
+.ab-stat { display:flex; flex-direction:column; justify-content:center; padding:8px 18px; border-left:1px solid rgba(255,255,255,.22); font-size:1.05rem; font-weight:700; }
+.ab-stat small { font-size:.66rem; letter-spacing:1px; opacity:.75; font-weight:400; }
+.ab-stat code, .ledger code { background:transparent; font-family:'Courier New',monospace; padding:0; }
+.flow { display:flex; align-items:stretch; border:1px solid #B9D3F1; border-radius:10px; background:#EEF6FE; padding:10px; }
+.flow div { flex:1; background:#FFFFFF; border:2px solid #1D6FB8; border-radius:6px; padding:8px 10px; text-align:center; }
+.flow b, .flow span { display:block; color:#111111; } .flow span { font-size:.82rem; }
+.flow i { flex:0 0 26px; align-self:center; height:3px; background:#1D6FB8; position:relative; }
+.flow i::after { content:""; position:absolute; right:-1px; top:-4px; border-left:8px solid #1D6FB8; border-top:5px solid transparent; border-bottom:5px solid transparent; }
+.chain { padding-bottom:6px; margin:0; } .blk { flex:1 0 150px; box-shadow:none; } .link { flex:0 0 26px; margin:0; background:#1D6FB8; }
+.ledger { width:100%; border-collapse:collapse; border:1px solid #B9D3F1; font-size:.98rem; }
+.ledger th { background:#155A96; color:#FFFFFF !important; text-align:left; padding:8px 10px; font-weight:700; }
+.ledger td { padding:7px 10px; border-top:1px solid #D5E5F7; color:#111111; }
+.proof { margin-top:8px; background:#0F3F73; color:#FFFFFF !important; border-radius:5px; padding:5px 8px; font-family:'Courier New',monospace !important; font-size:.76rem; }
+.proof.none { background:#E5F0FB; color:#111111 !important; }
+.hero { border-radius:10px; }
+[data-testid="stMarkdownContainer"]:has(> .appbar, > .flow, > .hero, > .chain, > .ledger, > .pagehead, > .collage, > .points) { margin-bottom:0 !important; }
+.appbar, .flow, .hero, .pagehead { margin-bottom:8px; }
+@media (max-width: 900px) {  .block-container { padding-left:1rem; padding-right:1rem; } }
 </style>
 """
 
@@ -130,17 +153,58 @@ def inject():
     st.markdown(THEME.replace("__BLOCKS__", _svg(_BLOCKS)).replace("__WAVE__", _svg(_WAVE)), unsafe_allow_html=True)
 
 def topbar():
-    """Logo and four working information buttons for the login page."""
-    c = st.columns([3.2, 1, 1, 1, 1.2], vertical_alignment="center")
-    c[0].markdown(f'<div class="navbrand"><img src="{photos.mark_uri()}"/><span>Livestock<em>Chain</em></span></div>', unsafe_allow_html=True)
-    with c[1].popover("About", icon=":material/info:", use_container_width=True):
+    """Four working information buttons for the login page."""
+    c = st.columns(4)
+    with c[0].popover("About", icon=":material/info:", use_container_width=True):
         st.write("LivestockChain keeps digital records for every animal on a farm and uses blockchain to show whether a record has been changed. Final Year Project, Department of Business Studies, Namal University Mianwali.")
-    with c[2].popover("Features", icon=":material/verified:", use_container_width=True):
+    with c[1].popover("Features", icon=":material/verified:", use_container_width=True):
         st.markdown("- Animal registry with QR code\n- Health, milk and expense records\n- Sale and transfer history\n- Five-validator blockchain with Sepolia anchor")
-    with c[3].popover("Help", icon=":material/help:", use_container_width=True):
+    with c[2].popover("Help", icon=":material/help:", use_container_width=True):
         st.write("Log in with your username and password. New users can open the New Account tab.")
-    with c[4].popover("Contact Us", icon=":material/send:", use_container_width=True):
+    with c[3].popover("Contact Us", icon=":material/send:", use_container_width=True):
         st.write("Alishba Samreen and Imad Wasim, Namal University Mianwali. Supervisor: Dr. Shoaib Irshad.")
+
+CONTRACT_URL = "https://sepolia.etherscan.io/address/0x87660d9ba141FC0b715e7638f63fa524b518E9AE"
+
+def appbar(chain):
+    """Top bar shared by every page, with the live state of our chain."""
+    blocks = chain.consensus_chain() or []
+    online = sum(1 for v in chain.online.values() if v)
+    head = blocks[-1]["hash"][:12] if blocks else "-"
+    st.markdown(f'<div class="appbar"><div class="ab-brand"><img src="{photos.mark_uri()}"/>LivestockChain</div>'
+                f'<div class="ab-stat"><small>BLOCKS</small>{len(blocks)}</div>'
+                f'<div class="ab-stat"><small>VALIDATORS ONLINE</small>{online} of {len(chain.online)}</div>'
+                f'<div class="ab-stat"><small>LATEST HASH</small><code>{head}</code></div>'
+                f'<a class="ab-stat" href="{CONTRACT_URL}" target="_blank"><small>PUBLIC ANCHOR</small>Sepolia contract &#8599;</a></div>',
+                unsafe_allow_html=True)
+
+def flow(chain):
+    """How one farm entry becomes a block, using the latest real block."""
+    blocks = chain.consensus_chain() or []
+    last = blocks[-1] if blocks else None
+    steps = [("1. Farm entry", "vaccination, milk, sale"), ("2. Signed", "Ed25519 role key"), ("3. Checked", "3 of 5 validators agree"),
+             (f"4. Block {last['index']}" if last else "4. Block", f"hash {last['hash'][:10]}" if last else "linked by hash"), ("5. Anchor", "hash sent to Sepolia")]
+    st.markdown('<div class="flow">' + '<i></i>'.join(f'<div><b>{t}</b><span>{d}</span></div>' for t, d in steps) + '</div>', unsafe_allow_html=True)
+
+def block_map(chain):
+    """Latest block of every animal: {tag: (block number, record hash)}."""
+    out = {}
+    for b in chain.consensus_chain() or []:
+        for r in b["records"]:
+            out[r["rec"]["tag"]] = (b["index"], r["rec"]["data_hash"])
+    return out
+
+def ledger(chain, limit=6):
+    """The newest records written on the chain."""
+    rows = []
+    for b in reversed(chain.consensus_chain() or []):
+        for r in b["records"]:
+            rec = r["rec"]
+            rows.append(f'<tr><td><b>#{b["index"]}</b></td><td>{rec["type"].replace("_", " ").title()}</td><td>{rec["tag"]}</td>'
+                        f'<td>{rec["actor"]}</td><td><code>{b["hash"][:14]}</code></td><td><code>{b["prev"][:14]}</code></td></tr>')
+        if len(rows) >= limit: break
+    st.markdown('<table class="ledger"><tr><th>Block</th><th>Record</th><th>Animal</th><th>Signed by</th><th>Block hash</th><th>Previous hash</th></tr>'
+                + "".join(rows[:limit]) + '</table>', unsafe_allow_html=True)
 
 def brand():
     st.sidebar.markdown(f'<div class="brand"><img src="{photos.mark_uri()}"/><div><b>LivestockChain</b><br><span>Blockchain Livestock Management</span></div></div>', unsafe_allow_html=True)
@@ -171,12 +235,16 @@ def star_card(a, headline, value, sub):
     st.markdown(f'''<div class="star"><div class="pic"><img src="{uri}"/></div><div><h4>{headline}</h4><div class="big">{value}</div>
         <div><b>{a["name"]}</b> &middot; {a["tag"]}</div><div class="meta">{sub}</div></div></div>''', unsafe_allow_html=True)
 
-def animal_card(a, status, css):
+def _proof(p):
+    if not p: return '<div class="proof none">Not yet on the chain</div>'
+    return f'<div class="proof">&#9939; Block {p[0]} &middot; {p[1][:12]}</div>'
+
+def animal_card(a, status, css, proof=None):
     uri = photos.animal_uri(a["species"], a["tag"], a.get("breed"), a.get("photo"))
     st.markdown(f'''<div class="acard"><img src="{uri}"/>
         <div class="nm">{a["name"]} <span class="meta">&middot; {a["tag"]}</span></div>
         <div class="meta">{a["species"]} &middot; {a["breed"]} &middot; {a["age_months"]} months &middot; {a["weight_kg"]:.0f} kg</div>
-        <div class="meta">{a.get("shed") or "Main Shed"} &middot; Owner: {a["owner"]}</div><span class="chip {css}">{status}</span></div>''', unsafe_allow_html=True)
+        <div class="meta">{a.get("shed") or "Main Shed"} &middot; Owner: {a["owner"]}</div><span class="chip {css}">{status}</span>{_proof(proof)}</div>''', unsafe_allow_html=True)
 
 def collage(species=("Cow", "Buffalo", "Goat", "Sheep")):
     tiles = "".join(f'<div class="c"><img src="{photos.animal_uri(s)}"/><span>{s}</span></div>' for s in species)
