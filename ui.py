@@ -184,6 +184,8 @@ div.stFormSubmitButton > button[kind^="primary"] p, div.stButton > button[kind="
 [data-testid="stSidebar"] [role="radiogroup"] label p { color:#FFFFFF; }
 [data-testid="stSidebar"] [role="radiogroup"] label:has(input:checked) { background:#35E0FF; border-color:#35E0FF; }
 [data-testid="stSidebar"] [role="radiogroup"] label:has(input:checked) p { color:#06152D !important; }
+[data-testid="stElementContainer"]:has(style), .element-container:has(style) { display:none; }
+.block-container { margin-top:2.9rem !important; }
 @media (max-width:900px) { .hero::after { display:none; } .hero .txt { max-width:100%; } .block-container { width:calc(100% - 12px); } }
 </style>
 """
