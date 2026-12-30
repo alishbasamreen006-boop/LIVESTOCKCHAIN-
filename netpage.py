@@ -7,7 +7,7 @@ import db, service, ui
 from blockchain import VALIDATORS, NODE_INFO, quorum
 
 CSS = """<style>
-.node{background:#fff;border:2px solid #AFCFF0;border-radius:6px;padding:14px 18px;box-shadow:5px 5px 0 #CDE0F5;margin-bottom:8px}
+.node{background:#fff;border:2px solid #0B63CE;border-radius:6px;padding:14px 18px;box-shadow:5px 5px 0 #9CCBFF;margin-bottom:8px}
 .node.bad{border-color:#B03A2E;background:#FFF3F1}.node.off{opacity:.55;background:#F1F1EC}
 .node h4{margin:0 0 4px 0;color:#111111}.node .s{font-size:.82rem;color:#4F6B70}
 .pill{display:inline-block;padding:3px 12px;border-radius:14px;font-weight:700;font-size:.82rem;margin-top:6px}
@@ -28,15 +28,15 @@ def network_map(status):
             target[0].extend([pos[a][0], pos[b][0], None]); target[1].extend([pos[a][1], pos[b][1], None])
     fig = go.Figure()
     fig.add_trace(go.Scatter(x=ex_bad, y=ey_bad, mode="lines", line=dict(color="rgba(150,150,150,.45)", width=1.5, dash="dot"), hoverinfo="skip"))
-    fig.add_trace(go.Scatter(x=ex_ok, y=ey_ok, mode="lines", line=dict(color="rgba(29,111,184,.55)", width=2), hoverinfo="skip"))
-    colours = ["#C0392B" if not s["valid"] else ("#9AA39B" if not s["online"] else "#1D6FB8") for s in status]
+    fig.add_trace(go.Scatter(x=ex_ok, y=ey_ok, mode="lines", line=dict(color="rgba(11,99,206,.7)", width=2), hoverinfo="skip"))
+    colours = ["#C0392B" if not s["valid"] else ("#9AA39B" if not s["online"] else "#0B63CE") for s in status]
     state = ["TAMPERED" if not s["valid"] else ("OFFLINE" if not s["online"] else "VALID") for s in status]
     fig.add_trace(go.Scatter(x=[pos[i][0] for i in ids], y=[pos[i][1] for i in ids], mode="markers+text", text=[f"{s['id']}<br>{st_}" for s, st_ in zip(status, state)],
                              textposition=["top center" if pos[s["id"]][1] > 0.5 else "bottom center" if pos[s["id"]][1] < -0.5 else "middle right" if pos[s["id"]][0] > 0 else "middle left" for s in status],
                              marker=dict(symbol="square", size=34, color=colours, line=dict(color="#ffffff", width=3)), hovertext=[f"{s['label']}: {s['height']} blocks" for s in status], hoverinfo="text"))
     fig.update_layout(showlegend=False, height=420, margin=dict(l=70, r=70, t=30, b=30), paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)",
                       xaxis=dict(visible=False, range=[-1.7, 1.7]), yaxis=dict(visible=False, range=[-1.4, 1.4]),
-                      annotations=[dict(x=0, y=0, text=f"Every node is connected to every other node<br>A record needs {quorum()} of {n} valid, online nodes", showarrow=False, bgcolor="rgba(255,255,255,.92)", borderpad=6, font=dict(size=13, color="#155A96"))])
+                      annotations=[dict(x=0, y=0, text=f"Every node is connected to every other node<br>A record needs {quorum()} of {n} valid, online nodes", showarrow=False, bgcolor="rgba(255,255,255,.92)", borderpad=6, font=dict(size=13, color="#0A2A55"))])
     return fig
 
 

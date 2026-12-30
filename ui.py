@@ -148,9 +148,50 @@ div.stFormSubmitButton > button[kind^="primary"] p, div.stButton > button[kind="
 </style>
 """
 
+# ---- Blockchain blue theme: wide layout, navy frame, cyan + amber blocks ----
+_NET = ('<svg xmlns="http://www.w3.org/2000/svg" width="420" height="240" fill="none" stroke="#35E0FF">'
+        '<path d="M30 180 110 80 210 140 300 50 390 120M110 80 300 50M210 140 390 120 330 200 210 140" stroke-opacity=".55"/>'
+        '<g fill="#0A2A55" stroke-width="2"><rect x="18" y="168" width="24" height="24" rx="4"/><rect x="96" y="66" width="28" height="28" rx="4"/>'
+        '<rect x="194" y="124" width="32" height="32" rx="4"/><rect x="286" y="36" width="28" height="28" rx="4"/>'
+        '<rect x="376" y="106" width="28" height="28" rx="4"/><rect x="318" y="188" width="24" height="24" rx="4"/></g></svg>')
+
+BLUE = """
+<style>
+.stApp { background-color:#06152D; background-image:linear-gradient(rgba(53,224,255,.08) 1px,transparent 1px),linear-gradient(90deg,rgba(53,224,255,.08) 1px,transparent 1px); background-size:44px 44px; }
+header[data-testid="stHeader"] * { color:#FFFFFF; }
+.block-container { width:calc(100% - 32px); max-width:1680px; margin:3rem auto 1rem; background:#F1F7FF; border:1px solid #35E0FF; border-radius:12px; box-shadow:0 0 34px rgba(53,224,255,.22); }
+.appbar { background:linear-gradient(90deg,#06152D,#0B3B78); border-bottom:3px solid #35E0FF; }
+.ab-stat small { color:#7FEBFF !important; opacity:1; }
+.hero { position:relative; min-height:270px; border:1px solid #35E0FF; }
+.hero::after { content:""; position:absolute; right:0; top:0; bottom:0; width:45%; background:__NET__ right center/contain no-repeat; pointer-events:none; }
+.hero .txt { border-left-color:#FFB020; z-index:1; }
+.hero h1 { font-size:3.3rem; } .hero h1 em { color:#35E0FF !important; }
+.collage .c { border:2px solid #0B63CE; border-radius:8px; box-shadow:5px 5px 0 #9CCBFF; }
+.collage .c img { aspect-ratio:16/10; }
+.points div, .kpi, .acard, .stile, [data-testid="stForm"] { border:1px solid #A9CCF5; box-shadow:5px 5px 0 #CFE3FC; }
+.kpi { border-top:5px solid #0B63CE; } .kpi.gold { border-top-color:#FFB020; } .kpi.red { border-top-color:#D64541; }
+.pagehead { background:linear-gradient(90deg,#0A2A55,#0B63CE); border:0; border-left:8px solid #FFB020; }
+.pagehead h2, .pagehead p { color:#FFFFFF !important; }
+.blk, .proof { background:linear-gradient(145deg,#0A2A55,#0B63CE); border:1px solid #35E0FF; }
+.link, .flow i { background:#FFB020; } .flow i::after { border-left-color:#FFB020; }
+.ledger th { background:#0A2A55; }
+div.stFormSubmitButton > button[kind^="primary"], div.stButton > button[kind="primary"] { background:#FFB020; border:0; box-shadow:4px 4px 0 #0A2A55; }
+div.stFormSubmitButton > button[kind^="primary"] p, div.stButton > button[kind="primary"] p { color:#06152D !important; }
+[data-testid="stSidebar"] { background:linear-gradient(180deg,#06152D,#0A2A55); border-right:2px solid #35E0FF; }
+[data-testid="stSidebar"] .userchip { background:#0F3565; border-color:#35E0FF; }
+[data-testid="stSidebar"] .userchip, [data-testid="stSidebar"] .userchip small, [data-testid="stSidebar"] [data-testid="stCaptionContainer"] p { color:#FFFFFF !important; }
+[data-testid="stSidebar"] [role="radiogroup"] label { background:#0F3565; border-color:#2C6DB5; }
+[data-testid="stSidebar"] [role="radiogroup"] label p { color:#FFFFFF; }
+[data-testid="stSidebar"] [role="radiogroup"] label:has(input:checked) { background:#35E0FF; border-color:#35E0FF; }
+[data-testid="stSidebar"] [role="radiogroup"] label:has(input:checked) p { color:#06152D !important; }
+@media (max-width:900px) { .hero::after { display:none; } .hero .txt { max-width:100%; } .block-container { width:calc(100% - 12px); } }
+</style>
+"""
+
 def inject():
     st.markdown(CSS, unsafe_allow_html=True)
     st.markdown(THEME.replace("__BLOCKS__", _svg(_BLOCKS)).replace("__WAVE__", _svg(_WAVE)), unsafe_allow_html=True)
+    st.markdown(BLUE.replace("__NET__", _svg(_NET)), unsafe_allow_html=True)
 
 def topbar():
     """Four working information buttons for the login page."""
