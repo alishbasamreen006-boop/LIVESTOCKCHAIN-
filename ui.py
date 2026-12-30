@@ -192,10 +192,29 @@ div.stFormSubmitButton > button[kind^="primary"] p, div.stButton > button[kind="
 </style>
 """
 
+FIXES = """
+<style>
+/* solid top strip, so the Share icons never sit on top of the page */
+header[data-testid="stHeader"] { background:#06152D !important; }
+/* side menu buttons all the same width */
+[data-testid="stSidebar"] [data-testid="stElementContainer"]:has([data-testid="stRadio"]), [data-testid="stSidebar"] [data-testid="stRadio"], [data-testid="stSidebar"] [data-testid="stRadio"] div[role="radiogroup"] { width:100% !important; align-items:stretch !important; }
+[data-testid="stSidebar"] [role="radiogroup"] > * { width:100% !important; }
+[data-testid="stSidebar"] [role="radiogroup"] label { width:100% !important; box-sizing:border-box; }
+/* Tamper, Heal and Turn off in one straight row (two of them have a tooltip wrapper) */
+[data-testid="stColumn"] [data-testid="stColumn"] div:has(button) { width:100% !important; }
+[data-testid="stColumn"] [data-testid="stColumn"] button { width:100% !important; min-height:42px !important; height:42px; margin:0; padding:0 4px !important; white-space:nowrap;
+  border:1px solid #1D6FB8 !important; border-radius:8px !important; background:#FFFFFF; }
+[data-testid="stColumn"] [data-testid="stColumn"] button p { font-size:.95rem !important; font-weight:700; color:#155A96; }
+/* darker labels on the network diagram */
+.js-plotly-plot .textpoint text { fill:#111111 !important; font-size:13px !important; font-weight:700 !important; }
+</style>
+"""
+
 def inject():
     st.markdown(CSS, unsafe_allow_html=True)
     st.markdown(THEME.replace("__BLOCKS__", _svg(_BLOCKS)).replace("__WAVE__", _svg(_WAVE)), unsafe_allow_html=True)
     st.markdown(BLUE.replace("__NET__", _svg(_NET)), unsafe_allow_html=True)
+    st.markdown(FIXES, unsafe_allow_html=True)
 
 def topbar():
     """Four working information buttons for the login page."""
