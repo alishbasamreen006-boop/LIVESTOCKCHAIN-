@@ -210,11 +210,45 @@ header[data-testid="stHeader"] { background:#06152D !important; }
 </style>
 """
 
+MOBILE = """
+<style>
+@media (max-width: 700px) {
+  .block-container { width:100% !important; max-width:100% !important; margin:2.9rem 0 0 !important; padding:0 .7rem 5rem !important; border:0; border-radius:0; }
+  [data-testid="stToolbarActions"] { display:none !important; }
+  .appbar { margin:0 -.7rem; padding:6px .7rem; border-radius:0; display:grid; grid-template-columns:1fr 1fr 1fr; }
+  .ab-brand { grid-column:1 / -1; font-size:1.3rem; padding:4px 0; } .ab-brand img { width:28px; height:28px; }
+  .ab-stat { padding:4px 6px; border-left:0; font-size:.9rem; min-width:0; }
+  .ab-stat small { font-size:.56rem; letter-spacing:.3px; } .ab-stat code { font-size:.7rem; }
+  a.ab-stat { grid-column:1 / -1; flex-direction:row; align-items:center; gap:8px; }
+  /* About, Features, Help, Contact in a 2 x 2 grid */
+  [data-testid="stHorizontalBlock"]:has([data-testid="stPopover"]) { flex-direction:row !important; flex-wrap:wrap !important; gap:.5rem !important; }
+  [data-testid="stHorizontalBlock"]:has([data-testid="stPopover"]) > [data-testid="stColumn"] { flex:1 1 calc(50% - .5rem) !important; width:calc(50% - .5rem) !important; min-width:0 !important; }
+  [data-testid="stPopover"] button { min-height:40px; } [data-testid="stPopover"] button p { font-size:.95rem !important; }
+  .hero { min-height:170px; } .hero .txt { max-width:100%; margin-left:10px; padding:10px 12px; }
+  .hero h1, .hero h1 em { font-size:2rem !important; line-height:1.2; white-space:nowrap; }
+  .hero p { font-size:.92rem !important; line-height:1.4; }
+  /* login form first, photos below it */
+  [data-testid="stHorizontalBlock"]:has(.collage) { flex-direction:column-reverse !important; }
+  [data-testid="InputInstructions"] { display:none !important; }
+  .points { flex-direction:column; gap:6px; } .points div { justify-content:flex-start; padding:8px 12px; font-size:.92rem; }
+  h2, .pagehead h2 { font-size:1.3rem !important; } h3 { font-size:1.15rem !important; } h4 { font-size:1.05rem !important; }
+  .pagehead { padding:10px 12px; }
+  .flow { flex-direction:column; gap:0; } .flow div { flex:none; }
+  .flow i { flex:0 0 14px; width:3px; height:14px; align-self:center; } .flow i::after { display:none; }
+  .chain { flex-direction:column; overflow:visible; } .blk { flex:none; } .link { flex:0 0 12px; width:4px; height:12px; align-self:center; margin:0; }
+  .ledger { display:block; overflow-x:auto; white-space:nowrap; font-size:.82rem; }
+  .kpi .v { font-size:1.4rem; }
+  .star { flex-direction:column; } .star .pic { width:100%; }
+}
+</style>
+"""
+
 def inject():
     st.markdown(CSS, unsafe_allow_html=True)
     st.markdown(THEME.replace("__BLOCKS__", _svg(_BLOCKS)).replace("__WAVE__", _svg(_WAVE)), unsafe_allow_html=True)
     st.markdown(BLUE.replace("__NET__", _svg(_NET)), unsafe_allow_html=True)
     st.markdown(FIXES, unsafe_allow_html=True)
+    st.markdown(MOBILE, unsafe_allow_html=True)
 
 def topbar():
     """Four working information buttons for the login page."""
